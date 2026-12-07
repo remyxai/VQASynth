@@ -185,3 +185,7 @@ This project was inspired by or utilizes concepts discussed in the following res
   year={2024}
 }
 ```
+
+## In-Context Demonstrations for Benchmark Eval
+
+Measure whether VQASynth's synthetic spatial reasoning traces help at inference time, not just at fine-tuning time: consensus-selected worked examples (`vqasynth.incontext`) prepended to benchmark prompts ahead of the `Answer with the letter only.` directive, scored through the unchanged eval-stage `BenchmarkRunner` path with answer-letter-bias and unusable-response diagnostics, plus a `--with_baseline` zero-shot comparison — adapted from *Hit or Miss? Synthetic In-Context Demonstrations for Spatial Reasoning in Vision-Language Models* (arXiv:2612.07901). See [`experiments/incontext_eval/`](experiments/incontext_eval/).
