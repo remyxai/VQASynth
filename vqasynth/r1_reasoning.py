@@ -5,6 +5,8 @@ import random
 from PIL import Image
 from openai import OpenAI
 
+from vqasynth.rationale_consensus import RationaleSelection, select_rationale
+
 class R1Reasoner:
     def __init__(
         self,
@@ -12,7 +14,9 @@ class R1Reasoner:
         model: str,
         image_column: str,
         text_column: str,
-        delay: int = 1
+        delay: int = 1,
+        num_samples: int = 1,
+        temperature: float = 0.7
     ):
         """
         Args:
@@ -26,6 +30,13 @@ class R1Reasoner:
         self.image_column = image_column
         self.text_column = text_column
         self.delay = delay
+        self.num_samples = num_samples
+        self.temperature = temperature
+
+        # Selection report for the most recent run() call (None before the
+        # first call) — lets callers audit ground-truth agreement and
+        # consensus rates without changing the dataset schema.
+        self.last_selection: RationaleSelection | None = None
 
         self.client = OpenAI(api_key=api_key)
 
@@ -99,6 +110,13 @@ class R1Reasoner:
         Build a prompt that includes the question/answer pair,
         call the model, and return the chain-of-thought or reasoning.
 
+        With num_samples > 1, sample that many traces and return the
+        best-grounded one: the candidate whose deduced <answer> agrees with
+        the constructed ground-truth answer, breaking ties by majority
+        consensus across samples (SCoRE-style selection, see
+        vqasynth.rationale_consensus). The single-sample default keeps the
+        original unverified behavior.
+
         Args:
             question: The question from user
             answer: The assistant's answer
@@ -122,18 +140,36 @@ class R1Reasoner:
         )
 
         qa_pair = f"Question: {question} Answer: {answer}"
-        response = self.client.chat.completions.create(
-            model=self.model,
-            messages=[
-                {"role": "user", "content": [
-                    {"type": "text", "text": system_prompt + qa_pair},
-                    {"type": "image_url", "image_url": {"url": f"data:image/png;base64,{base64_image}"}}
-                ]}
-            ]
-        )
+        messages = [
+            {"role": "user", "content": [
+                {"type": "text", "text": system_prompt + qa_pair},
+                {"type": "image_url", "image_url": {"url": f"data:image/png;base64,{base64_image}"}}
+            ]}
+        ]
 
-        reasoning = response.choices[0].message.content
-        return reasoning
+        if self.num_samples <= 1:
+            response = self.client.chat.completions.create(
+                model=self.model,
+                messages=messages
+            )
+            reasoning = response.choices[0].message.content
+            self.last_selection = select_rationale([reasoning], answer)
+            return reasoning
+
+        candidates = []
+        for _ in range(self.num_samples):
+            response = self.client.chat.completions.create(
+                model=self.model,
+                messages=messages,
+                temperature=self.temperature
+            )
+            candidates.append(response.choices[0].message.content)
+
+        selection = select_rationale(candidates, answer)
+        self.last_selection = selection
+        # selection.rationale falls back to the raw first candidate when no
+        # sample is usable, so run() keeps returning a str either way.
+        return selection.rationale
 
     def apply_transform(self, examples, images=None, text=None):
         """
