@@ -98,6 +98,8 @@ VQASynth 🎹 provides an open-source reproduction of [SpatialVLM](https://spati
 * [SpaceQwen2.5-VL-3B-Instruct - 3B](https://huggingface.co/remyxai/SpaceQwen2.5-VL-3B-Instruct) - the most popular
 * [SpaceLLaVA - 13B](https://huggingface.co/remyxai/SpaceLLaVA) - the original
 
+**Adoption trend:** independent download-trend views — [SpaceLLaVA](https://modelpulse.ifsp.dev/model/remyxai/SpaceLLaVA) · [SpaceQwen2.5-VL-3B-Instruct](https://modelpulse.ifsp.dev/model/remyxai/SpaceQwen2.5-VL-3B-Instruct) · [SpaceThinker-Qwen2.5VL-3B](https://modelpulse.ifsp.dev/model/remyxai/SpaceThinker-Qwen2.5VL-3B) · [SpaceOm](https://modelpulse.ifsp.dev/model/remyxai/SpaceOm) · [all remyxai models](https://modelpulse.ifsp.dev/author/remyxai)
+
 Examples from [SpaceThinker](https://huggingface.co/remyxai/SpaceThinker-Qwen2.5VL-3B):
 
 | <img src="assets/thinking_example_1.jpg"  alt="sample_1" style="max-height: 350px;" > | <img src="assets/thinking_example_2.png"  alt="sample_2" style="max-height: 350px;"> | <img src="assets/thinking_example_3.png" alt="sample_3" style="max-height: 350px;"> |
